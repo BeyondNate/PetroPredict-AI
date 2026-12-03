@@ -7,13 +7,16 @@ venv/
 __pycache__/
 *.py[cod]
 
-# Datos del proyecto
+# Dataset
 data/raw/*
 data/processed/*
 
-# Modelos y archivos temporales
+# Modelos experimentales
 models/*.pkl
 models/*.joblib
+
+# Permitir publicar el modelo final
+!models/final_model.pkl
 
 # Jupyter
 .ipynb_checkpoints/
@@ -22,5 +25,6 @@ models/*.joblib
 .DS_Store
 Thumbs.db
 
-# Configuración local
+# Configuracion local
 .env
+.streamlit/secrets.toml
