@@ -1,0 +1,26 @@
+
+# Entorno virtual
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Datos del proyecto
+data/raw/*
+data/processed/*
+
+# Modelos y archivos temporales
+models/*.pkl
+models/*.joblib
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Configuración local
+.env
