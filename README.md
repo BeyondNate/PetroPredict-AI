@@ -6,7 +6,7 @@
 
 ---
 
-## 1. Descripción del proyecto
+## 1. Descripción del proyecto:
 
 PetroPredict AI es un prototipo de inteligencia artificial desarrollado para clasificar eventos operativos en pozos petroleros a partir de variables de presión.
 
