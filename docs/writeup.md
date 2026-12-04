@@ -281,8 +281,9 @@ En conclusión, PetroPredict AI constituye una base experimental para explorar l
 # 13. Material complementario y enlaces
 
 - **Repositorio GitHub:** https://github.com/BeyondNate/PetroPredict-AI
-- **Dataset:** [Agregar enlace a la fuente oficial del dataset 3W].
-- **Demostración web o video:** [Agregar enlace cuando esté disponible].
+- **Dataset:** https://github.com/petrobras/3W.
+- **Demostración web:** https://petropredict-ai-2g9twht5ydajboigwpvslx.streamlit.app/.
+- **Demostración en video:**https://drive.google.com/file/d/1vZ7lil4PMtBoSpzQ34Tjcu53GAz7uGxT/view?usp=sharing
 - **Documentación de impacto:** `docs/impacto_potencial.md`.
 - **Limitaciones y viabilidad:** `docs/limitaciones_viabilidad.md`.
 
