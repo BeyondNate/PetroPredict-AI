@@ -8,6 +8,8 @@ El objetivo es facilitar el mantenimiento del proyecto y permitir que cada compo
 
 La solución está desarrollada principalmente en Python y utiliza Scikit-learn para los modelos de Machine Learning y Streamlit para la interfaz web.
 
+El proyecto utiliza **aprendizaje supervisado**, específicamente clasificación multiclase, debido a que los registros del dataset cuentan con etiquetas que identifican los eventos operativos. Estas etiquetas permiten entrenar los modelos para reconocer y clasificar nuevas observaciones.
+
 ## 2. Arquitectura general
 
 El flujo principal del sistema es el siguiente:
@@ -17,7 +19,7 @@ flowchart TD
     A["Dataset 3W"] --> B["Selección y preprocesamiento"]
     B --> C["Análisis y limpieza"]
     C --> D["Separación de datos"]
-    D --> E["Entrenamiento de modelos"]
+    D --> E["Entrenamiento supervisado"]
     E --> F["Comparación y optimización"]
     F --> G["Evaluación final"]
     G --> H["Modelo final: Decision Tree"]
@@ -27,9 +29,42 @@ flowchart TD
     K --> L["Clasificación y gráficos"]
 ```
 
-## 3. Componentes del sistema
+## 3. Enfoque de aprendizaje automático
 
-### 3.1. Datos
+### 3.1. Tipo de aprendizaje utilizado
+
+Para desarrollar PetroPredict AI se utilizó aprendizaje supervisado.
+
+Este enfoque consiste en entrenar un modelo utilizando ejemplos que contienen variables predictoras y una etiqueta conocida. Durante el entrenamiento, el algoritmo aprende patrones que relacionan las variables de entrada con las categorías correspondientes.
+
+En nuestro proyecto:
+
+- **Variables de entrada:** P-PDG y P-TPT.
+- **Variable objetivo:** `clase_objetivo`.
+- **Tipo de tarea:** clasificación multiclase.
+- **Número de categorías:** cinco clases.
+
+El modelo aprende a identificar las relaciones entre las mediciones de presión y los eventos operativos registrados en el dataset.
+
+### 3.2. ¿Por qué no utilizamos aprendizaje no supervisado?
+
+No utilizamos aprendizaje no supervisado porque nuestro objetivo no era descubrir agrupaciones desconocidas en los datos, sino aprender a identificar eventos operativos previamente etiquetados.
+
+Por ello, la clasificación supervisada resulta más apropiada para el objetivo planteado.
+
+### 3.3. Algoritmos implementados
+
+Se entrenaron y compararon tres algoritmos:
+
+- **Logistic Regression:** modelo de clasificación utilizado como referencia inicial.
+- **Decision Tree:** algoritmo que aprende reglas de decisión y permite interpretar sus predicciones.
+- **Random Forest:** método de ensamblado que combina múltiples árboles de decisión.
+
+La comparación permitió analizar el rendimiento de diferentes enfoques de clasificación supervisada.
+
+## 4. Componentes del sistema
+
+### 4.1. Datos
 
 La carpeta `data/` almacena los datos originales y procesados.
 
@@ -38,7 +73,7 @@ La carpeta `data/` almacena los datos originales y procesados.
 
 Se seleccionaron 490,000 registros correspondientes a cinco clases y dos variables predictoras: P-PDG y P-TPT.
 
-### 3.2. Preprocesamiento
+### 4.2. Preprocesamiento
 
 El procesamiento de los datos se realiza mediante scripts ubicados en `src/`.
 
@@ -52,7 +87,7 @@ Sus principales responsabilidades son:
 
 Los valores no disponibles de P-PDG se conservan para que puedan ser tratados posteriormente mediante imputación.
 
-### 3.3. Entrenamiento de modelos
+### 4.3. Entrenamiento de modelos
 
 El archivo `src/train.py` implementa el entrenamiento y comparación de tres algoritmos:
 
@@ -66,7 +101,7 @@ La comparación se realiza mediante Accuracy, F1 Macro y F1 Weighted, utilizando
 
 Los modelos entrenados se almacenan en la carpeta `models/`.
 
-### 3.4. Evaluación final
+### 4.4. Evaluación final
 
 El archivo `src/evaluate.py` implementa la evaluación final.
 
@@ -89,7 +124,7 @@ El modelo final se guarda en:
 
 `models/final_model.pkl`
 
-### 3.5. Módulo de predicción
+### 4.5. Módulo de predicción
 
 El archivo `src/predict.py` contiene las funciones encargadas de utilizar el modelo entrenado.
 
@@ -108,7 +143,7 @@ El módulo devuelve:
 
 Cuando P-PDG no está disponible o es menor o igual a cero, se representa como un valor faltante y el pipeline aplica la imputación aprendida durante el entrenamiento.
 
-### 3.6. Aplicación web
+### 4.6. Aplicación web
 
 La interfaz se encuentra en `app/app.py` y utiliza Streamlit.
 
@@ -118,7 +153,7 @@ Los resultados se presentan mediante indicadores, gráficos y tablas.
 
 La aplicación utiliza el módulo `src/predict.py`, evitando duplicar la lógica de clasificación.
 
-## 4. Tecnologías utilizadas
+## 5. Tecnologías utilizadas
 
 | Tecnología | Función |
 |---|---|
@@ -134,7 +169,7 @@ La aplicación utiliza el módulo `src/predict.py`, evitando duplicar la lógica
 | Git | Control de versiones |
 | GitHub | Repositorio del proyecto |
 
-## 5. Flujo de funcionamiento de una predicción
+## 6. Flujo de funcionamiento de una predicción
 
 El proceso de predicción sigue estas etapas:
 
@@ -142,12 +177,13 @@ El proceso de predicción sigue estas etapas:
 2. Streamlit envía los valores al módulo de predicción.
 3. El módulo verifica que los valores sean válidos.
 4. Los valores se organizan en un DataFrame.
-5. El pipeline carga el modelo y realiza la imputación cuando es necesario.
-6. El Decision Tree genera la clasificación.
-7. Se obtienen las puntuaciones correspondientes a las cinco clases.
-8. La aplicación presenta el evento identificado y sus resultados.
+5. La función `cargar_modelo()` obtiene el modelo previamente entrenado.
+6. El pipeline aplica la imputación por mediana cuando corresponde.
+7. El Decision Tree genera la clasificación.
+8. Se obtienen las puntuaciones correspondientes a las cinco clases.
+9. La aplicación presenta el evento identificado y sus resultados.
 
-## 6. Resultados de la arquitectura implementada
+## 7. Resultados de la arquitectura implementada
 
 La arquitectura permite ejecutar el proceso completo desde el análisis de datos hasta la predicción mediante una interfaz web.
 
@@ -160,7 +196,7 @@ El modelo final obtuvo los siguientes resultados en el conjunto de prueba:
 
 Además, se implementaron cinco pruebas automatizadas para verificar el comportamiento del módulo de predicción, todas ellas satisfactorias.
 
-## 7. Consideraciones y limitaciones técnicas
+## 8. Consideraciones y limitaciones técnicas
 
 La solución presenta algunas limitaciones:
 
@@ -171,19 +207,6 @@ La solución presenta algunas limitaciones:
 - El rendimiento varía según el evento identificado.
 
 La arquitectura permite incorporar nuevas variables, modelos y funcionalidades en futuras versiones.
-
-## 8. Viabilidad técnica
-
-El proyecto demuestra viabilidad técnica como prototipo académico porque integra las etapas principales de un sistema de Machine Learning:
-
-- Adquisición y preparación de datos.
-- Entrenamiento de modelos.
-- Evaluación mediante métricas.
-- Serialización del modelo.
-- Integración con una aplicación web.
-- Pruebas automatizadas.
-
-La separación por módulos facilita su mantenimiento y permite realizar mejoras sin reconstruir todo el proyecto.
 
 ## 9. Optimización y selección del modelo
 
@@ -197,7 +220,9 @@ La métrica utilizada para orientar la búsqueda fue F1 Macro.
 
 Para la evaluación final se seleccionó Decision Tree con una profundidad máxima de 12, imputación por mediana y semilla aleatoria de 42.
 
-La selección consideró los resultados de la comparación inicial y la facilidad de interpretación del modelo.
+Aunque Random Forest optimizado obtuvo mejores resultados durante la validación, se seleccionó el Decision Tree inicial considerando su rendimiento en la comparación original, su menor complejidad y su facilidad de interpretación.
+
+Esta decisión permitió mantener un equilibrio entre rendimiento predictivo, interpretabilidad y facilidad de integración en la aplicación.
 
 ## 10. Desafíos técnicos y soluciones implementadas
 
@@ -208,6 +233,8 @@ Durante el desarrollo se identificaron diferentes dificultades:
 - **Separación de datos:** se agruparon los registros por archivo de origen para evitar compartir archivos entre entrenamiento, validación y prueba.
 - **Diferencias entre eventos:** se analizaron métricas individuales y matrices de confusión para identificar las clases con menor rendimiento.
 - **Integración del modelo:** se separó la lógica de predicción de la interfaz web para facilitar el mantenimiento y las pruebas.
+
+También se identificó como desafío el rendimiento desigual entre las clases. El análisis del recall permitió observar que la clase 6 presenta dificultades de detección. Por ello, se considera necesario incorporar más variables y explorar nuevas estrategias de clasificación en futuras versiones.
 
 ## 11. Escenario de utilización del producto
 
@@ -225,10 +252,12 @@ La aplicación puede servir como herramienta educativa y de demostración para e
 
 No está diseñada para realizar diagnósticos autónomos ni sustituir la supervisión de especialistas.
 
-## 9. Conclusión
+## 12. Conclusión
 
-PetroPredict AI cuenta con una arquitectura modular que integra procesamiento de datos, Machine Learning y desarrollo web.
+PetroPredict AI cuenta con una arquitectura modular que integra procesamiento de datos, aprendizaje supervisado, evaluación de modelos y desarrollo web.
 
 La separación de responsabilidades facilita comprender el funcionamiento del sistema, identificar posibles errores y ampliar sus funcionalidades.
+
+El uso de clasificación supervisada permitió entrenar modelos a partir de registros previamente etiquetados para identificar cinco condiciones operativas.
 
 Aunque todavía requiere mejoras antes de una posible aplicación industrial, la arquitectura implementada permite demostrar el funcionamiento de un prototipo de clasificación de eventos operativos en pozos petroleros.
