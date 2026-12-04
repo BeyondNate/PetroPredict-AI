@@ -126,31 +126,42 @@ Los resultados mostraron que los modelos basados en árboles presentaron un mejo
 
 ## 5.2. Optimización de hiperparámetros
 
-Posteriormente se realizó una búsqueda de hiperparámetros mediante RandomizedSearchCV para Decision Tree y Random Forest.
+Posteriormente, se realizó una búsqueda de hiperparámetros mediante RandomizedSearchCV para los modelos Decision Tree y Random Forest.
 
-La búsqueda permitió explorar diferentes configuraciones y comparar su desempeño mediante validación cruzada.
+Se utilizó una validación cruzada de tres particiones mediante StratifiedGroupKFold, agrupando los registros por archivo de origen para reducir el riesgo de que observaciones relacionadas aparezcan simultáneamente en entrenamiento y validación.
 
-Los resultados optimizados fueron:
+Los principales resultados fueron:
 
-| Modelo | F1 Macro en validación |
-|---|---:|
-| Decision Tree | 75.98 % |
-| Random Forest | 81.97 % |
+| Modelo | F1 Macro CV | F1 Macro validación |
+|---|---:|---:|
+| Decision Tree optimizado | 63.28 % | 75.98 % |
+| Random Forest optimizado | 64.75 % | 81.97 % |
 
-Los resultados se utilizaron para analizar el comportamiento de los modelos y seleccionar la configuración final.
+Aunque Random Forest optimizado obtuvo el mejor resultado entre los modelos ajustados, se consideraron también los resultados de la comparación inicial.
+
+El Decision Tree inicial había alcanzado un F1 Macro de 82.68 % en validación, superando los resultados de los modelos optimizados.
+
+Por este motivo, se seleccionó el Decision Tree inicial con una profundidad máxima de 12 como modelo final del proyecto.
+
+Esta decisión permitió conservar la alternativa con mejor resultado en la comparación inicial y una estructura más sencilla de interpretar.
 
 # 6. Evaluación del modelo final
 
-El modelo final se evaluó utilizando un conjunto de prueba independiente de 100,000 registros.
+El modelo seleccionado fue un Decision Tree con profundidad máxima de 12 y semilla aleatoria 42.
 
-Los resultados fueron:
+Para la evaluación final se combinaron los conjuntos de entrenamiento y validación, obteniendo 390,000 registros para entrenar nuevamente el modelo.
+
+Posteriormente, se evaluó su desempeño utilizando un conjunto de prueba independiente de 100,000 registros, manteniendo la separación por archivos de origen.
+
+## 6.1. Resultados generales
 
 | Métrica | Resultado |
 |---|---:|
 | Accuracy | 75.76 % |
 | F1 Macro | 72.67 % |
+| F1 Weighted | 72.67 % |
 
-## 6.1. Resultados por clase
+## 6.2. Resultados por clase
 
 | Clase | Precision | Recall | F1-score |
 |---|---:|---:|---:|
@@ -160,11 +171,23 @@ Los resultados fueron:
 | 5 | 0.64 | 0.99 | 0.78 |
 | 6 | 0.98 | 0.24 | 0.39 |
 
-Los resultados muestran que el modelo presenta diferentes niveles de desempeño dependiendo del evento.
+Los resultados muestran que el modelo presenta un desempeño diferente dependiendo del evento operativo.
 
-La clase 6 presenta una limitación importante, debido a que su recall es del 24 %. Esto significa que el modelo no identifica una proporción considerable de los registros que realmente pertenecen a esta categoría.
+La clase 0 obtuvo una clasificación correcta en todos los registros de prueba, mientras que las clases 1 y 5 también presentaron niveles elevados de recall.
 
-Por lo tanto, aunque el sistema consigue clasificar diferentes eventos, todavía requiere mejoras antes de considerar una aplicación operativa real.
+Por otro lado, la clase 6 presentó un recall de solamente 24 %. Esto significa que el modelo identificó correctamente 4,895 de los 20,000 registros correspondientes a esta categoría.
+
+Esta dificultad evidencia que el modelo todavía presenta problemas para distinguir determinados eventos operativos.
+
+## 6.3. Selección del modelo final
+
+Aunque Random Forest optimizado obtuvo un F1 Macro de 81.97 % en validación, su evaluación posterior en el conjunto de prueba alcanzó 71.54 %.
+
+El Decision Tree seleccionado obtuvo un F1 Macro de 72.67 % en prueba.
+
+Por tanto, se conservó el Decision Tree como modelo definitivo, considerando su mejor resultado en la comparación inicial de validación, su menor complejidad y su facilidad de interpretación.
+
+Los resultados demuestran que el rendimiento obtenido en validación no garantiza necesariamente el mismo comportamiento en datos independientes.
 
 # 7. Arquitectura de la solución
 

@@ -185,6 +185,46 @@ El proyecto demuestra viabilidad técnica como prototipo académico porque integ
 
 La separación por módulos facilita su mantenimiento y permite realizar mejoras sin reconstruir todo el proyecto.
 
+## 9. Optimización y selección del modelo
+
+Durante el desarrollo se evaluaron diferentes algoritmos de clasificación: Logistic Regression, Decision Tree y Random Forest.
+
+Posteriormente, se realizó una búsqueda de hiperparámetros utilizando RandomizedSearchCV y validación cruzada mediante StratifiedGroupKFold.
+
+Se probaron diferentes configuraciones relacionadas con la profundidad de los árboles, el número de estimadores y el tamaño mínimo de las muestras por nodo y hoja.
+
+La métrica utilizada para orientar la búsqueda fue F1 Macro.
+
+Para la evaluación final se seleccionó Decision Tree con una profundidad máxima de 12, imputación por mediana y semilla aleatoria de 42.
+
+La selección consideró los resultados de la comparación inicial y la facilidad de interpretación del modelo.
+
+## 10. Desafíos técnicos y soluciones implementadas
+
+Durante el desarrollo se identificaron diferentes dificultades:
+
+- **Valores faltantes:** se encontraron mediciones no disponibles en P-PDG. Se utilizó imputación por mediana dentro del pipeline.
+- **Disponibilidad desigual:** se analizaron las variables del dataset 3W para seleccionar aquellas con mayor disponibilidad conjunta.
+- **Separación de datos:** se agruparon los registros por archivo de origen para evitar compartir archivos entre entrenamiento, validación y prueba.
+- **Diferencias entre eventos:** se analizaron métricas individuales y matrices de confusión para identificar las clases con menor rendimiento.
+- **Integración del modelo:** se separó la lógica de predicción de la interfaz web para facilitar el mantenimiento y las pruebas.
+
+## 11. Escenario de utilización del producto
+
+PetroPredict AI está diseñado como una herramienta experimental de apoyo para el análisis de condiciones operativas en pozos petroleros.
+
+Un posible escenario de utilización sería:
+
+1. El usuario ingresa los valores de presión P-PDG y P-TPT.
+2. La aplicación verifica que los datos sean válidos.
+3. El modelo procesa las variables y realiza la clasificación.
+4. El sistema presenta el evento identificado y las puntuaciones de las cinco clases.
+5. El usuario utiliza esta información como referencia inicial para continuar con el análisis técnico.
+
+La aplicación puede servir como herramienta educativa y de demostración para explorar el uso de Machine Learning en operaciones petroleras.
+
+No está diseñada para realizar diagnósticos autónomos ni sustituir la supervisión de especialistas.
+
 ## 9. Conclusión
 
 PetroPredict AI cuenta con una arquitectura modular que integra procesamiento de datos, Machine Learning y desarrollo web.
